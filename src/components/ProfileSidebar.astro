@@ -1,0 +1,219 @@
+---
+import Icon from "./Icon.astro";
+---
+
+<header class="profile">
+  <div class="identity">
+    <img class="profile-avatar" src="/profile-avatar.webp" alt="" width="56" height="56" loading="eager" />
+    <div class="identity-text">
+      <span class="name">Rıdvan Akca</span>
+      <span class="mono role-mobile">Berlin · Software engineer</span>
+      <span class="mono role-desktop">Software engineer · Berlin</span>
+    </div>
+    <button
+      id="theme-toggle"
+      class="theme-button"
+      type="button"
+      aria-label="Dark mode"
+      aria-pressed="false"
+    >
+      <span class="moon"><Icon name="dark_mode" size={18} /></span>
+      <span class="sun"><Icon name="light_mode" size={18} /></span>
+    </button>
+  </div>
+
+  <nav class="page-links" aria-label="On this page">
+    <a href="#about">About</a>
+    <a href="#now">Lately</a>
+  </nav>
+</header>
+
+<script>
+  const scheme = document.querySelector<HTMLMetaElement>('meta[name="color-scheme"]');
+  const themeButton = document.querySelector<HTMLButtonElement>("#theme-toggle");
+  const systemScheme = matchMedia("(prefers-color-scheme: dark)");
+
+  if (scheme && themeButton) {
+    const syncToggle = () => {
+      const isDark = scheme.content === "dark" ||
+        (scheme.content === "light dark" && systemScheme.matches);
+      themeButton.ariaPressed = String(isDark);
+    };
+
+    themeButton.addEventListener("click", () => {
+      const next = themeButton.ariaPressed === "true" ? "light" : "dark";
+      const system = systemScheme.matches ? "dark" : "light";
+      scheme.content = next === system ? "light dark" : next;
+      syncToggle();
+
+      try {
+        if (next === system) localStorage.removeItem("color-scheme");
+        else localStorage.setItem("color-scheme", next);
+      } catch {
+        // The override still applies for this visit.
+      }
+    });
+
+    systemScheme.addEventListener("change", syncToggle);
+    window.addEventListener("storage", (event) => {
+      if (event.key !== "color-scheme" && event.key !== null) return;
+
+      const value = event.newValue;
+      scheme.content = value === "light" || value === "dark" ? value : "light dark";
+      syncToggle();
+    });
+    syncToggle();
+  }
+</script>
+
+<style>
+  .profile,
+  .identity-text {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .profile {
+    grid-area: profile;
+    gap: 1rem;
+  }
+
+  .identity {
+    display: grid;
+    grid-template-areas: "portrait name theme";
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 0.75rem;
+  }
+
+  .profile-avatar {
+    grid-area: portrait;
+    inline-size: 2.75rem;
+    block-size: auto;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    object-fit: cover;
+    background-color: var(--surface-low);
+  }
+
+  .identity-text {
+    grid-area: name;
+    justify-self: start;
+    overflow-wrap: break-word;
+  }
+
+  .role-desktop {
+    display: none;
+  }
+
+  .name {
+    font-size: 1.0625rem;
+    font-weight: 600;
+    line-height: 1.5rem;
+  }
+
+  .theme-button {
+    grid-area: theme;
+    justify-self: end;
+    display: grid;
+    place-items: center;
+    inline-size: 2.25rem;
+    block-size: 2.25rem;
+    border-radius: 50%;
+    color: var(--muted);
+    transition: color var(--state-change), background-color var(--state-change);
+  }
+
+  .theme-button:hover {
+    background-color: var(--surface-low);
+    color: var(--ink);
+  }
+
+  .theme-button > span {
+    display: flex;
+  }
+
+  .theme-button[aria-pressed="true"] .moon,
+  .theme-button[aria-pressed="false"] .sun {
+    display: none;
+  }
+
+  .page-links {
+    display: flex;
+    justify-content: flex-end;
+    gap: 0.75rem;
+    font-size: 0.75rem;
+    font-weight: 500;
+    line-height: 1rem;
+    letter-spacing: 0.015625rem;
+  }
+
+  .page-links a {
+    transition: color var(--state-change);
+  }
+
+  .page-links a[href="#now"] {
+    color: var(--muted);
+  }
+
+  .page-links a:hover {
+    color: var(--ink);
+  }
+
+  @media (pointer: coarse) {
+    .theme-button {
+      position: relative;
+    }
+
+    .theme-button::after {
+      position: absolute;
+      inset: 50% auto auto 50%;
+      inline-size: 2.75rem;
+      block-size: 2.75rem;
+      transform: translate(-50%, -50%);
+      content: "";
+    }
+  }
+
+  @media (min-width: 48rem) {
+    .profile {
+      gap: 1.75rem;
+    }
+
+    .identity {
+      grid-template-areas:
+        "portrait theme"
+        "name name";
+      grid-template-columns: 1fr auto;
+      align-items: start;
+    }
+
+    .profile-avatar {
+      inline-size: 3.5rem;
+    }
+
+    .identity-text {
+      justify-self: stretch;
+      gap: 0.125rem;
+    }
+
+    .role-mobile {
+      display: none;
+    }
+
+    .role-desktop {
+      display: inline;
+    }
+
+    .theme-button {
+      inline-size: 2rem;
+      block-size: 2rem;
+    }
+
+    .page-links {
+      flex-direction: column;
+      justify-content: flex-start;
+      gap: 0.375rem;
+    }
+  }
+</style>

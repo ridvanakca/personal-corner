@@ -1,0 +1,27 @@
+---
+interface Props {
+  name: string;
+  size?: number;
+}
+
+const { name, size } = Astro.props;
+---
+
+<span
+  class="material-symbols-outlined"
+  style={`font-size:${size === undefined ? "inherit" : `${size}px`}`}
+  aria-hidden="true"
+>{name}</span>
+
+<style>
+  .material-symbols-outlined {
+    display: inline-block;
+    flex: none;
+    inline-size: 1em;
+    block-size: 1em;
+    overflow: hidden;
+    line-height: 1;
+    white-space: nowrap;
+    vertical-align: middle;
+  }
+</style>

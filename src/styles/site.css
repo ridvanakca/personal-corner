@@ -1,0 +1,111 @@
+:root {
+  color-scheme: light dark;
+  --paper-light: #f6f5f0;
+  --paper-dark: #141516;
+  --ink-light: #191c1d;
+  --ink-dark: #eae8e1;
+  --muted-light: #44474a;
+  --muted-dark: #c5c2b8;
+  --surface-low-light: #eeece6;
+  --surface-low-dark: #1c1d1f;
+  --paper: var(--paper-light);
+  --ink: var(--ink-light);
+  --muted: var(--muted-light);
+  --surface-low: var(--surface-low-light);
+  --state-change: 120ms ease-out;
+
+  @media (prefers-color-scheme: dark) {
+    --paper: var(--paper-dark);
+    --ink: var(--ink-dark);
+    --muted: var(--muted-dark);
+    --surface-low: var(--surface-low-dark);
+  }
+}
+
+:root:has(> head > meta[name="color-scheme"][content="light"]) {
+  color-scheme: light;
+  --paper: var(--paper-light);
+  --ink: var(--ink-light);
+  --muted: var(--muted-light);
+  --surface-low: var(--surface-low-light);
+}
+
+:root:has(> head > meta[name="color-scheme"][content="dark"]) {
+  color-scheme: dark;
+  --paper: var(--paper-dark);
+  --ink: var(--ink-dark);
+  --muted: var(--muted-dark);
+  --surface-low: var(--surface-low-dark);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background-color: var(--paper);
+  color: var(--ink);
+  font-family: Inter, sans-serif;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  transition: background-color var(--state-change), color var(--state-change);
+}
+
+h1,
+h2,
+p {
+  margin: 0;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+button {
+  border: 0;
+  padding: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+:where(a, button):focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 3px;
+}
+
+.mono,
+.pill {
+  color: var(--muted);
+  font-family: "JetBrains Mono", monospace;
+  font-size: 0.75rem;
+  line-height: 1rem;
+  letter-spacing: 0.00625rem;
+}
+
+.pill {
+  display: inline-flex;
+  align-items: center;
+  padding-block: 0.125rem;
+  border-radius: 9999px;
+  background-color: var(--surface-low);
+  white-space: nowrap;
+  transition: color var(--state-change), background-color var(--state-change);
+}
+
+.pill:hover {
+  color: var(--ink);
+}
+
+.visually-hidden {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

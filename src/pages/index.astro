@@ -1,0 +1,259 @@
+---
+import Icon from "../components/Icon.astro";
+import ProfileLinks from "../components/ProfileLinks.astro";
+import ProfileSidebar from "../components/ProfileSidebar.astro";
+import "../styles/site.css";
+
+export const prerender = true;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <script is:inline>
+      try {
+        const scheme = localStorage.getItem("color-scheme");
+        if (scheme === "light" || scheme === "dark") {
+          document.querySelector('meta[name="color-scheme"]').content = scheme;
+        }
+      } catch {
+        // The system preference still applies when storage is unavailable.
+      }
+    </script>
+    <title>Rıdvan Akca — Software Engineer in Berlin</title>
+    <link rel="icon" href="data:," />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap"
+    />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&icon_names=arrow_outward,code,dark_mode,light_mode,local_cafe,mail,waving_hand,work_outline&display=block"
+    />
+  </head>
+  <body>
+    <div class="homepage">
+      <ProfileSidebar />
+
+      <main>
+        <section id="about" class="about">
+          <h1 id="greeting">
+            Hey there.{" "}
+            <button id="wave-hand" type="button" aria-label="Wave hello">
+              <Icon name="waving_hand" />
+            </button>
+          </h1>
+
+          <div class="intro">
+            <p class="lead">
+              I'm a software engineer based in Berlin, curious about technology, artificial intelligence, and the things we can build with them.
+            </p>
+            <p>
+              This is my little corner of the internet — a place for my thoughts, interests, experiments, and everything in between.
+            </p>
+          </div>
+        </section>
+
+        <section id="now" class="lately">
+          <div class="lately-heading">
+            <h2>Lately</h2>
+            <button
+              id="coffee-counter"
+              class="pill coffee"
+              type="button"
+              title="Log a cup of coffee"
+            >
+              <Icon name="local_cafe" size={14} />
+              <span id="coffee-count">2 cups today</span>
+            </button>
+          </div>
+          <p>
+            Currently reading Never Let Me Go by Kazuo Ishiguro, enjoying daily walks, exploring Asian cuisine, and a little obsessed with solving Sudoku.
+          </p>
+          <span id="coffee-feedback" class="visually-hidden" role="status"></span>
+        </section>
+      </main>
+      <ProfileLinks />
+    </div>
+  </body>
+</html>
+
+<script>
+  const greeting = document.querySelector<HTMLElement>("#greeting");
+  const hand = document.querySelector<HTMLButtonElement>("#wave-hand");
+  const motion = matchMedia("(prefers-reduced-motion: no-preference)");
+  let wave: Animation | undefined;
+
+  function waveHello() {
+    if (!hand || !motion.matches) return;
+
+    wave?.cancel();
+    wave = hand.animate(
+      [
+        { rotate: "0deg", offset: 0 },
+        { rotate: "16deg", offset: 0.25 },
+        { rotate: "-10deg", offset: 0.6 },
+        { rotate: "0deg", offset: 1 },
+      ],
+      { duration: 600, easing: "ease-in-out" },
+    );
+  }
+
+  greeting?.addEventListener("pointerenter", (event) => {
+    if (event.pointerType === "mouse") waveHello();
+  });
+  hand?.addEventListener("click", waveHello);
+  motion.addEventListener("change", () => {
+    if (!motion.matches) wave?.cancel();
+  });
+
+  const coffeeCount = document.querySelector<HTMLElement>("#coffee-count");
+  const coffeeFeedback = document.querySelector("#coffee-feedback");
+  let cups = 2;
+
+  document.querySelector("#coffee-counter")?.addEventListener("click", () => {
+    const count = `${++cups} cups today`;
+    if (coffeeCount) coffeeCount.textContent = count;
+    if (coffeeFeedback) coffeeFeedback.textContent = count;
+  });
+</script>
+
+<style>
+  .homepage {
+    display: flex;
+    flex-direction: column;
+    gap: 2rem;
+    max-inline-size: 24.375rem;
+    min-block-size: 100vh;
+    min-block-size: 100dvh;
+    margin-inline: auto;
+    padding: 2rem 1.25rem;
+  }
+
+  main {
+    grid-area: main;
+    display: flex;
+    flex-direction: column;
+    gap: 2.25rem;
+    min-inline-size: 0;
+  }
+
+  .about,
+  .lately {
+    display: grid;
+  }
+
+  .about,
+  .intro {
+    gap: 0.75rem;
+  }
+
+  .lately {
+    gap: 0.625rem;
+  }
+
+  .intro {
+    display: grid;
+  }
+
+  h1 {
+    font-size: 1.75rem;
+    font-weight: 600;
+    line-height: 2.125rem;
+    letter-spacing: -0.015625rem;
+  }
+
+  h2 {
+    font-size: 1.0625rem;
+    font-weight: 600;
+    line-height: 1.5rem;
+  }
+
+  p {
+    color: var(--muted);
+    font-size: 0.9375rem;
+    line-height: 1.5rem;
+    text-wrap: pretty;
+  }
+
+  .lead {
+    color: var(--ink);
+  }
+
+  cite {
+    color: var(--ink);
+    font-style: normal;
+  }
+
+  #wave-hand {
+    display: inline-flex;
+    font-size: 1.5rem;
+    line-height: 1;
+    vertical-align: middle;
+    transform-origin: 70% 70%;
+  }
+
+  .lately-heading {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+  }
+
+  .coffee {
+    gap: 0.375rem;
+    padding-inline: 0.625rem;
+  }
+
+  @media (min-width: 48rem) {
+    .homepage {
+      display: grid;
+      grid-template:
+        "profile main" max-content
+        "elsewhere main" 1fr
+        / 13rem minmax(0, 1fr);
+      align-items: start;
+      gap: 1.75rem 4rem;
+      max-inline-size: 56rem;
+      padding: 3rem 1.5rem;
+    }
+
+    main {
+      gap: 3rem;
+    }
+
+    .about,
+    .lately {
+      max-inline-size: 65ch;
+    }
+
+    .about {
+      gap: 1rem;
+    }
+
+    .lately {
+      gap: 0.75rem;
+    }
+
+    h1 {
+      font-size: 2.25rem;
+      line-height: 2.75rem;
+      letter-spacing: -0.03125rem;
+    }
+
+    .lead {
+      font-size: 1.0625rem;
+      line-height: 1.75rem;
+    }
+
+    #wave-hand {
+      font-size: 1.75rem;
+    }
+  }
+</style>
