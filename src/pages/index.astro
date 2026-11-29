@@ -5,6 +5,8 @@ import ProfileSidebar from "../components/ProfileSidebar.astro";
 import "../styles/site.css";
 
 export const prerender = true;
+
+const basePath = import.meta.env.BASE_URL.replace(/\/$/, "");
 ---
 
 <!doctype html>
@@ -24,7 +26,7 @@ export const prerender = true;
       }
     </script>
     <title>Rıdvan Akca — Software Engineer in Berlin</title>
-    <link rel="icon" href="data:," />
+    <link rel="icon" type="image/svg+xml" href={`${basePath}/favicon.svg`} />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link

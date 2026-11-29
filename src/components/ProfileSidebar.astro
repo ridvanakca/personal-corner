@@ -1,10 +1,12 @@
 ---
 import Icon from "./Icon.astro";
+
+const basePath = import.meta.env.BASE_URL.replace(/\/$/, "");
 ---
 
 <header class="profile">
   <div class="identity">
-    <img class="profile-avatar" src="/profile-avatar.webp" alt="" width="56" height="56" loading="eager" />
+    <img class="profile-avatar" src={`${basePath}/profile-avatar.webp`} alt="" width="56" height="56" loading="eager" />
     <div class="identity-text">
       <span class="name">Rıdvan Akca</span>
       <span class="mono role-mobile">Berlin · Software engineer</span>
