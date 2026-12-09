@@ -23,11 +23,6 @@ const basePath = import.meta.env.BASE_URL.replace(/\/$/, "");
       <span class="sun"><Icon name="light_mode" size={18} /></span>
     </button>
   </div>
-
-  <nav class="page-links" aria-label="On this page">
-    <a href="#about">About</a>
-    <a href="#now">Lately</a>
-  </nav>
 </header>
 
 <script>
@@ -69,7 +64,6 @@ const basePath = import.meta.env.BASE_URL.replace(/\/$/, "");
 </script>
 
 <style>
-  .profile,
   .identity-text {
     display: flex;
     flex-direction: column;
@@ -77,7 +71,6 @@ const basePath = import.meta.env.BASE_URL.replace(/\/$/, "");
 
   .profile {
     grid-area: profile;
-    gap: 1rem;
   }
 
   .identity {
@@ -140,28 +133,6 @@ const basePath = import.meta.env.BASE_URL.replace(/\/$/, "");
     display: none;
   }
 
-  .page-links {
-    display: flex;
-    justify-content: flex-end;
-    gap: 0.75rem;
-    font-size: 0.75rem;
-    font-weight: 500;
-    line-height: 1rem;
-    letter-spacing: 0.015625rem;
-  }
-
-  .page-links a {
-    transition: color var(--state-change);
-  }
-
-  .page-links a[href="#now"] {
-    color: var(--muted);
-  }
-
-  .page-links a:hover {
-    color: var(--ink);
-  }
-
   @media (pointer: coarse) {
     .theme-button {
       position: relative;
@@ -178,10 +149,6 @@ const basePath = import.meta.env.BASE_URL.replace(/\/$/, "");
   }
 
   @media (min-width: 48rem) {
-    .profile {
-      gap: 1.75rem;
-    }
-
     .identity {
       grid-template-areas:
         "portrait theme"
@@ -210,12 +177,6 @@ const basePath = import.meta.env.BASE_URL.replace(/\/$/, "");
     .theme-button {
       inline-size: 2rem;
       block-size: 2rem;
-    }
-
-    .page-links {
-      flex-direction: column;
-      justify-content: flex-start;
-      gap: 0.375rem;
     }
   }
 </style>

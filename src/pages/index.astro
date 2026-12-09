@@ -35,7 +35,7 @@ const basePath = import.meta.env.BASE_URL.replace(/\/$/, "");
     />
     <link
       rel="stylesheet"
-      href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&icon_names=arrow_outward,code,dark_mode,light_mode,local_cafe,mail,waving_hand,work_outline&display=block"
+      href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&icon_names=arrow_outward,code,dark_mode,light_mode,mail,waving_hand,work_outline&display=block"
     />
   </head>
   <body>
@@ -62,22 +62,10 @@ const basePath = import.meta.env.BASE_URL.replace(/\/$/, "");
         </section>
 
         <section id="now" class="lately">
-          <div class="lately-heading">
-            <h2>Lately</h2>
-            <button
-              id="coffee-counter"
-              class="pill coffee"
-              type="button"
-              title="Log a cup of coffee"
-            >
-              <Icon name="local_cafe" size={14} />
-              <span id="coffee-count">2 cups today</span>
-            </button>
-          </div>
+          <h2>Lately</h2>
           <p>
             Currently reading Never Let Me Go by Kazuo Ishiguro, enjoying daily walks, exploring Asian cuisine, and a little obsessed with solving Sudoku.
           </p>
-          <span id="coffee-feedback" class="visually-hidden" role="status"></span>
         </section>
       </main>
       <ProfileLinks />
@@ -112,16 +100,6 @@ const basePath = import.meta.env.BASE_URL.replace(/\/$/, "");
   hand?.addEventListener("click", waveHello);
   motion.addEventListener("change", () => {
     if (!motion.matches) wave?.cancel();
-  });
-
-  const coffeeCount = document.querySelector<HTMLElement>("#coffee-count");
-  const coffeeFeedback = document.querySelector("#coffee-feedback");
-  let cups = 2;
-
-  document.querySelector("#coffee-counter")?.addEventListener("click", () => {
-    const count = `${++cups} cups today`;
-    if (coffeeCount) coffeeCount.textContent = count;
-    if (coffeeFeedback) coffeeFeedback.textContent = count;
   });
 </script>
 
@@ -198,19 +176,6 @@ const basePath = import.meta.env.BASE_URL.replace(/\/$/, "");
     line-height: 1;
     vertical-align: middle;
     transform-origin: 70% 70%;
-  }
-
-  .lately-heading {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 0.75rem;
-  }
-
-  .coffee {
-    gap: 0.375rem;
-    padding-inline: 0.625rem;
   }
 
   @media (min-width: 48rem) {
