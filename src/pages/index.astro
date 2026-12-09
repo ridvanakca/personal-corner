@@ -1,7 +1,8 @@
 ---
 import Icon from "../components/Icon.astro";
+import ProfileHeader from "../components/ProfileHeader.astro";
 import ProfileLinks from "../components/ProfileLinks.astro";
-import ProfileSidebar from "../components/ProfileSidebar.astro";
+import Snowfall from "../components/Snowfall.astro";
 import "../styles/site.css";
 
 export const prerender = true;
@@ -31,196 +32,233 @@ const basePath = import.meta.env.BASE_URL.replace(/\/$/, "");
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
       rel="stylesheet"
-      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Geologica:wght@400;500;600&display=swap"
     />
     <link
       rel="stylesheet"
-      href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&icon_names=arrow_outward,code,dark_mode,light_mode,mail,waving_hand,work_outline&display=block"
+      href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined&icon_names=ac_unit,arrow_outward,check,code,content_copy,dark_mode,directions_walk,grid_on,light_mode,mail,menu_book,park,ramen_dining,waving_hand,work_outline&display=block"
     />
   </head>
   <body>
+    <Snowfall />
     <div class="homepage">
-      <ProfileSidebar />
+      <ProfileHeader />
 
       <main>
-        <section id="about" class="about">
-          <h1 id="greeting">
-            Hey there.{" "}
-            <button id="wave-hand" type="button" aria-label="Wave hello">
-              <Icon name="waving_hand" />
-            </button>
-          </h1>
+        <section id="about" class="card about">
+          <div class="card-heading">
+            <div class="greeting">
+              <h2>Hey there.</h2>
+              <span class="wave"><Icon name="waving_hand" size={22} /></span>
+            </div>
+            <div class="seasonal-icons" aria-hidden="true">
+              <span class="pine"><Icon name="park" size={20} /></span>
+              <span><Icon name="ac_unit" size={18} /></span>
+            </div>
+          </div>
 
           <div class="intro">
-            <p class="lead">
-              I'm a software engineer based in Berlin, curious about technology, artificial intelligence, and the things we can build with them.
+            <p>
+              I'm a software engineer in Berlin who enjoys building things, exploring AI, and following my curiosity wherever it leads.
             </p>
             <p>
-              This is my little corner of the internet — a place for my thoughts, interests, experiments, and everything in between.
+              This is my little corner of the internet to think, create, and tinker — a quiet space to share small experiments, half-formed ideas, and the projects that keep me learning along the way.
             </p>
           </div>
         </section>
 
-        <section id="now" class="lately">
-          <h2>Lately</h2>
-          <p>
-            Currently reading Never Let Me Go by Kazuo Ishiguro, enjoying daily walks, exploring Asian cuisine, and a little obsessed with solving Sudoku.
-          </p>
+        <section id="now" class="card lately">
+          <div class="card-heading">
+            <h2>Lately</h2>
+            <time class="updated" datetime="2026-12">
+              <Icon name="park" size={16} />
+              Dec 2026
+            </time>
+          </div>
+          <ul class="activities" role="list">
+            <li>
+              <Icon name="menu_book" size={20} />
+              <span>Currently reading <cite>Never Let Me Go</cite> by Kazuo Ishiguro</span>
+            </li>
+            <li>
+              <Icon name="directions_walk" size={20} />
+              <span>Enjoying daily walks around Berlin</span>
+            </li>
+            <li>
+              <Icon name="ramen_dining" size={20} />
+              <span>Exploring Asian cuisine</span>
+            </li>
+            <li>
+              <Icon name="grid_on" size={20} />
+              <span>A little obsessed with solving Sudoku</span>
+            </li>
+          </ul>
         </section>
+
+        <ProfileLinks />
       </main>
-      <ProfileLinks />
+
+      <footer>© {new Date().getFullYear()} Rıdvan Akca</footer>
     </div>
   </body>
 </html>
 
-<script>
-  const greeting = document.querySelector<HTMLElement>("#greeting");
-  const hand = document.querySelector<HTMLButtonElement>("#wave-hand");
-  const motion = matchMedia("(prefers-reduced-motion: no-preference)");
-  let wave: Animation | undefined;
-
-  function waveHello() {
-    if (!hand || !motion.matches) return;
-
-    wave?.cancel();
-    wave = hand.animate(
-      [
-        { rotate: "0deg", offset: 0 },
-        { rotate: "16deg", offset: 0.25 },
-        { rotate: "-10deg", offset: 0.6 },
-        { rotate: "0deg", offset: 1 },
-      ],
-      { duration: 600, easing: "ease-in-out" },
-    );
-  }
-
-  greeting?.addEventListener("pointerenter", (event) => {
-    if (event.pointerType === "mouse") waveHello();
-  });
-  hand?.addEventListener("click", waveHello);
-  motion.addEventListener("change", () => {
-    if (!motion.matches) wave?.cancel();
-  });
-</script>
-
 <style>
   .homepage {
+    position: relative;
     display: flex;
     flex-direction: column;
-    gap: 2rem;
-    max-inline-size: 24.375rem;
+    justify-content: space-between;
+    gap: var(--gutter-xl);
+    box-sizing: border-box;
+    max-inline-size: 28rem;
     min-block-size: 100vh;
-    min-block-size: 100dvh;
+    min-block-size: 100svh;
     margin-inline: auto;
-    padding: 2rem 1.25rem;
+    padding: var(--gutter-xl) var(--gutter-lg);
+  }
+
+  main,
+  .card,
+  .intro,
+  .activities {
+    display: grid;
+    gap: var(--gutter-md);
   }
 
   main {
-    grid-area: main;
-    display: flex;
-    flex-direction: column;
-    gap: 2.25rem;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .card {
+    align-content: start;
     min-inline-size: 0;
+    padding: var(--gutter-lg);
+    border-radius: var(--card-radius);
   }
 
-  .about,
-  .lately {
-    display: grid;
-  }
-
-  .about,
-  .intro {
-    gap: 0.75rem;
+  .about {
+    background: var(--surface-low);
   }
 
   .lately {
-    gap: 0.625rem;
+    background: var(--feature-surface);
+  }
+
+  .card-heading,
+  .greeting,
+  .seasonal-icons,
+  .updated {
+    display: flex;
+    align-items: center;
+  }
+
+  .card-heading {
+    justify-content: space-between;
+    gap: var(--gutter-sm);
+  }
+
+  .greeting {
+    gap: var(--gutter-sm);
+  }
+
+  .updated,
+  .seasonal-icons {
+    gap: var(--gutter-xs);
+    color: var(--secondary);
+  }
+
+  .wave {
+    color: var(--secondary);
+  }
+
+  .pine {
+    color: var(--primary);
+  }
+
+  .updated {
+    flex: none;
+    font-size: 0.75rem;
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.125rem;
+    letter-spacing: 0.0125rem;
   }
 
   .intro {
-    display: grid;
-  }
-
-  h1 {
-    font-size: 1.75rem;
-    font-weight: 600;
-    line-height: 2.125rem;
-    letter-spacing: -0.015625rem;
-  }
-
-  h2 {
-    font-size: 1.0625rem;
-    font-weight: 600;
-    line-height: 1.5rem;
-  }
-
-  p {
-    color: var(--muted);
-    font-size: 0.9375rem;
-    line-height: 1.5rem;
+    max-inline-size: 65ch;
     text-wrap: pretty;
   }
 
-  .lead {
-    color: var(--ink);
+  .intro p + p,
+  .activities,
+  footer {
+    color: var(--muted);
+  }
+
+  .activities {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .activities li {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--gutter-md);
+    text-wrap: pretty;
+  }
+
+  .activities li > :global(.material-symbols-outlined) {
+    margin-block-start: var(--gutter-xs);
+    color: var(--primary);
   }
 
   cite {
     color: var(--ink);
-    font-style: normal;
   }
 
-  #wave-hand {
-    display: inline-flex;
-    font-size: 1.5rem;
-    line-height: 1;
-    vertical-align: middle;
-    transform-origin: 70% 70%;
+  footer {
+    padding-block-start: var(--gutter-sm);
+    font-size: 0.75rem;
+    font-weight: 500;
+    line-height: 1rem;
+    letter-spacing: 0.015625rem;
+    text-align: end;
   }
 
   @media (min-width: 48rem) {
     .homepage {
-      display: grid;
-      grid-template:
-        "profile main" max-content
-        "elsewhere main" 1fr
-        / 13rem minmax(0, 1fr);
-      align-items: start;
-      gap: 1.75rem 4rem;
-      max-inline-size: 56rem;
-      padding: 3rem 1.5rem;
+      max-inline-size: 64rem;
+      gap: var(--section-gap);
+      padding: var(--section-gap) var(--gutter-xl);
     }
 
     main {
-      gap: 3rem;
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      gap: var(--gutter-lg);
     }
 
-    .about,
-    .lately {
-      max-inline-size: 65ch;
+    .card {
+      padding: var(--gutter-xl);
     }
 
     .about {
-      gap: 1rem;
+      grid-column: span 7;
     }
 
-    .lately {
-      gap: 0.75rem;
-    }
-
-    h1 {
-      font-size: 2.25rem;
-      line-height: 2.75rem;
-      letter-spacing: -0.03125rem;
-    }
-
-    .lead {
+    .intro {
       font-size: 1.0625rem;
       line-height: 1.75rem;
     }
 
-    #wave-hand {
-      font-size: 1.75rem;
+    .lately {
+      grid-column: span 5;
+      gap: var(--gutter-lg);
+    }
+
+    footer {
+      padding-block-start: var(--gutter-md);
     }
   }
 </style>

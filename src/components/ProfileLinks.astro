@@ -2,138 +2,210 @@
 import Icon from "./Icon.astro";
 
 const email = "akca.ridvann@gmail.com";
+const [emailName, emailHost] = email.split("@");
 const socialProfiles = [
-  { label: "GitHub", icon: "code", link: "https://github.com/ridvanakca" },
-  { label: "LinkedIn", icon: "work_outline", link: "https://www.linkedin.com/in/ridvanakca/" },
+  { label: "GitHub", handle: "@ridvanakca", icon: "code", href: "https://github.com/ridvanakca" },
+  { label: "LinkedIn", handle: "in/ridvanakca", icon: "work_outline", href: "https://www.linkedin.com/in/ridvanakca/" },
 ];
 ---
 
-<section class="elsewhere" aria-label="Social links">
-  <span class="mono">Elsewhere</span>
-  <ul class="socials">
-    <li class="social-item email-item">
-      <a class="social-label" href={`mailto:${email}`}>
-        <Icon name="mail" size={16} />
-        <span>Email</span>
+<section class="elsewhere" aria-labelledby="elsewhere-heading">
+  <h2 id="elsewhere-heading">Elsewhere</h2>
+  <ul class="contacts" role="list">
+    <li class="contact-card email-card">
+      <a class="contact-link" href={`mailto:${email}`} aria-label={`Email ${email}`}>
+        <span class="contact-icon"><Icon name="mail" size={20} /></span>
+        <span class="contact-text">
+          <span class="contact-title">Email</span>
+          <span class="contact-detail">
+            <span id="email-address">{emailName}@<wbr />{emailHost}</span>
+            <span id="copy-message" aria-hidden="true" hidden></span>
+          </span>
+        </span>
       </a>
-      <button id="copy-email" class="pill copy" type="button" data-email={email} aria-label="Copy email address">
-        <span id="copy-label">Copy</span>
+      <button id="copy-email" class="copy-button" type="button" aria-label="Copy email address" hidden>
+        <span id="copy-icon"><Icon name="content_copy" size={20} /></span>
+        <span id="copied-icon" hidden><Icon name="check" size={20} /></span>
       </button>
     </li>
-    {
-      socialProfiles.map(({ label, icon, link }) => (
-        <li class="social-item">
-          <a class="social-link" href={link}>
-            <span class="social-label">
-              <Icon name={icon} size={16} />
-              <span>{label}</span>
-            </span>
-            <span class="outward"><Icon name="arrow_outward" size={14} /></span>
-          </a>
-        </li>
-      ))
-    }
+    {socialProfiles.map(({ label, handle, icon, href }) => (
+      <li class="contact-card">
+        <a class="contact-link" href={href}>
+          <span class="contact-icon"><Icon name={icon} size={20} /></span>
+          <span class="contact-text">
+            <span class="contact-title">{label}</span>
+            <span class="contact-detail">{handle}</span>
+          </span>
+          <span class="outward"><Icon name="arrow_outward" size={20} /></span>
+        </a>
+      </li>
+    ))}
   </ul>
   <span id="copy-feedback" class="visually-hidden" role="status"></span>
 </section>
 
 <script>
   const copyButton = document.querySelector<HTMLButtonElement>("#copy-email");
-  const copyLabel = document.querySelector("#copy-label");
+  const address = document.querySelector<HTMLElement>("#email-address");
+  const message = document.querySelector<HTMLElement>("#copy-message");
+  const copyIcon = document.querySelector<HTMLElement>("#copy-icon");
+  const copiedIcon = document.querySelector<HTMLElement>("#copied-icon");
   const feedback = document.querySelector("#copy-feedback");
-  const email = copyButton?.dataset.email;
-  let copyTimer: number | undefined;
+  const email = address?.textContent?.trim();
+  let resetTimer: number | undefined;
 
-  if (copyButton && copyLabel && email) {
+  if (copyButton && address && message && copyIcon && copiedIcon && feedback && email && navigator.clipboard) {
+    copyButton.hidden = false;
     copyButton.addEventListener("click", async () => {
+      if (copyButton.getAttribute("aria-busy") === "true") return;
+
+      copyButton.setAttribute("aria-busy", "true");
       try {
         await navigator.clipboard.writeText(email);
-        copyLabel.textContent = "Copied ✓";
-        if (feedback) feedback.textContent = "Email address copied.";
+        message.textContent = "Copied to clipboard";
+        feedback.textContent = "Email address copied.";
+        copyIcon.hidden = true;
+        copiedIcon.hidden = false;
       } catch {
-        copyLabel.textContent = "Copy failed";
-        if (feedback) feedback.textContent = "Could not copy the email address.";
+        message.textContent = "Could not copy";
+        feedback.textContent = "Could not copy the email address.";
+        copyIcon.hidden = false;
+        copiedIcon.hidden = true;
+      } finally {
+        copyButton.removeAttribute("aria-busy");
       }
 
-      window.clearTimeout(copyTimer);
-      copyTimer = window.setTimeout(() => { copyLabel.textContent = "Copy"; }, 1600);
+      address.hidden = true;
+      message.hidden = false;
+      window.clearTimeout(resetTimer);
+      resetTimer = window.setTimeout(() => {
+        address.hidden = false;
+        message.hidden = true;
+        feedback.textContent = "";
+        copyIcon.hidden = false;
+        copiedIcon.hidden = true;
+      }, 2000);
     });
   }
 </script>
 
 <style>
   .elsewhere {
-    grid-area: elsewhere;
-    display: flex;
-    flex-direction: column;
-    gap: 0.625rem;
-    margin-block-start: 0.25rem;
-    padding-block-start: 0.5rem;
+    display: grid;
+    gap: var(--gutter-md);
+    padding-block-start: var(--gutter-sm);
   }
 
-  .socials {
+  .contacts {
+    --contact-padding: var(--gutter-lg);
+    --contact-gap: var(--gutter-md);
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 0.625rem 1rem;
+    gap: var(--gutter-md);
     margin: 0;
     padding: 0;
     list-style: none;
   }
 
-  .social-item,
-  .social-link,
-  .social-label {
+  .contact-card {
     display: flex;
+    min-inline-size: 0;
+    border-radius: var(--card-radius);
+    background: var(--surface-low);
+    transition: background-color var(--state-change);
+  }
+
+  .contact-card:is(:hover, :focus-within) {
+    background: var(--surface-raised);
+  }
+
+  .contact-link {
+    display: flex;
+    flex: 1;
     align-items: center;
-    gap: 0.5rem;
+    gap: var(--contact-gap);
+    min-inline-size: 0;
+    padding: var(--contact-padding);
+    border-radius: inherit;
+    color: inherit;
+    text-decoration: none;
   }
 
-  .social-item {
-    justify-content: space-between;
-    font-size: 0.75rem;
-    font-weight: 500;
-    line-height: 1rem;
-    letter-spacing: 0.015625rem;
+  .contact-icon {
+    display: grid;
+    flex: none;
+    place-items: center;
+    inline-size: 2.5rem;
+    block-size: 2.5rem;
+    border-radius: 50%;
+    background: var(--icon-surface);
+    color: var(--primary);
   }
 
-  .social-link {
-    inline-size: 100%;
-    justify-content: space-between;
+  .contact-text {
+    display: grid;
+    gap: var(--gutter-xs);
+    min-inline-size: 0;
   }
 
-  .email-item {
-    flex-wrap: wrap;
+  .contact-title {
+    font-size: 1.125rem;
+    font-weight: 600;
+    line-height: 1.625rem;
   }
 
-  .social-label :global(.material-symbols-outlined),
-  .outward {
+  .contact-detail {
+    overflow-wrap: anywhere;
     color: var(--muted);
   }
 
-  .copy {
-    padding-inline: 0.5rem;
+  .outward {
+    flex: none;
+    margin-inline-start: auto;
+    color: var(--primary);
   }
 
-  @media (prefers-reduced-motion: no-preference) {
-    .outward {
-      transition: transform var(--state-change);
-    }
+  .email-card:has(.copy-button:not([hidden])) .contact-link {
+    padding-inline-end: 0;
+  }
 
-    .social-link:hover .outward {
-      transform: translate(2px, -2px);
-    }
+  .copy-button:not([hidden]) {
+    display: grid;
+    place-items: center;
+  }
+
+  .copy-button {
+    flex: none;
+    align-self: center;
+    inline-size: 2.75rem;
+    block-size: 2.75rem;
+    margin-inline-end: calc(var(--contact-padding) - 0.75rem);
+    border-radius: 50%;
+    color: var(--primary);
+  }
+
+  .copy-button:hover {
+    background: var(--icon-surface);
   }
 
   @media (min-width: 48rem) {
     .elsewhere {
-      gap: 0.5rem;
-      margin-block-start: 0;
-      padding-block-start: 0;
+      grid-column: 1 / -1;
     }
 
-    .socials {
-      grid-template-columns: 1fr;
-      gap: 0.375rem;
+    .contacts {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: var(--gutter-lg);
+    }
+
+    .email-card .contact-detail {
+      font-size: 0.875rem;
+    }
+  }
+
+  @media (48rem <= width < 60rem) {
+    .contacts {
+      --contact-padding: var(--gutter-md);
+      --contact-gap: var(--gutter-sm);
     }
   }
 </style>

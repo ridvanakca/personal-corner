@@ -1,56 +1,60 @@
 :root {
   color-scheme: light dark;
-  --paper-light: #f6f5f0;
-  --paper-dark: #141516;
-  --ink-light: #191c1d;
-  --ink-dark: #eae8e1;
-  --muted-light: #44474a;
-  --muted-dark: #c5c2b8;
-  --surface-low-light: #eeece6;
-  --surface-low-dark: #1c1d1f;
-  --paper: var(--paper-light);
-  --ink: var(--ink-light);
-  --muted: var(--muted-light);
-  --surface-low: var(--surface-low-light);
+  --paper: light-dark(#f8faf9, #111414);
+  --ink: light-dark(#191c1c, #e1e3e2);
+  --muted: light-dark(#404941, #c0c9be);
+  --primary: light-dark(#004220, #92d6a3);
+  --secondary: light-dark(#b02a3e, #ffb3b5);
+  --surface-low: light-dark(#f2f4f3, #191c1c);
+  --surface-raised: light-dark(#eceeed, #1d2020);
+  --surface-high: light-dark(#e6e9e8, #272b2a);
+  --feature-surface: light-dark(#fff, #1d2020);
+  --icon-surface: light-dark(#fff, #272b2a);
+  --theme-button: light-dark(#f2f4f3, #1d2020);
+  --snow-color: light-dark(rgb(0 66 32 / 20%), rgb(146 214 163 / 25%));
+  --font-heading: Fraunces, Georgia, serif;
+  --font-body: Geologica, system-ui, sans-serif;
+  --gutter-xs: 0.25rem;
+  --gutter-sm: 0.5rem;
+  --gutter-md: 1rem;
+  --gutter-lg: 1.5rem;
+  --gutter-xl: 2rem;
+  --section-gap: 3rem;
+  --card-radius: 1rem;
   --state-change: 120ms ease-out;
-
-  @media (prefers-color-scheme: dark) {
-    --paper: var(--paper-dark);
-    --ink: var(--ink-dark);
-    --muted: var(--muted-dark);
-    --surface-low: var(--surface-low-dark);
-  }
 }
 
 :root:has(> head > meta[name="color-scheme"][content="light"]) {
   color-scheme: light;
-  --paper: var(--paper-light);
-  --ink: var(--ink-light);
-  --muted: var(--muted-light);
-  --surface-low: var(--surface-low-light);
 }
 
 :root:has(> head > meta[name="color-scheme"][content="dark"]) {
   color-scheme: dark;
-  --paper: var(--paper-dark);
-  --ink: var(--ink-dark);
-  --muted: var(--muted-dark);
-  --surface-low: var(--surface-low-dark);
 }
 
-* {
-  box-sizing: border-box;
+@supports not (color: light-dark(black, white)) {
+  :root {
+    --paper: Canvas;
+    --ink: CanvasText;
+    --muted: CanvasText;
+    --primary: LinkText;
+    --secondary: CanvasText;
+    --surface-low: ButtonFace;
+    --surface-raised: ButtonFace;
+    --surface-high: ButtonFace;
+    --feature-surface: Canvas;
+    --icon-surface: Canvas;
+    --theme-button: ButtonFace;
+    --snow-color: transparent;
+  }
 }
 
 body {
   margin: 0;
   background-color: var(--paper);
   color: var(--ink);
-  font-family: Inter, sans-serif;
-  line-height: 1.5;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-  transition: background-color var(--state-change), color var(--state-change);
+  font: 400 0.9375rem / 1.5rem var(--font-body);
+  transition: background-color 220ms cubic-bezier(0.2, 0, 0, 1), color 220ms cubic-bezier(0.2, 0, 0, 1);
 }
 
 h1,
@@ -59,9 +63,10 @@ p {
   margin: 0;
 }
 
-a {
-  color: inherit;
-  text-decoration: none;
+h2 {
+  font: 500 1.5rem / 1.25 var(--font-heading);
+  letter-spacing: -0.015625rem;
+  text-wrap: balance;
 }
 
 button {
@@ -74,31 +79,8 @@ button {
 }
 
 :where(a, button):focus-visible {
-  outline: 2px solid var(--ink);
+  outline: 2px solid var(--primary);
   outline-offset: 3px;
-}
-
-.mono,
-.pill {
-  color: var(--muted);
-  font-family: "JetBrains Mono", monospace;
-  font-size: 0.75rem;
-  line-height: 1rem;
-  letter-spacing: 0.00625rem;
-}
-
-.pill {
-  display: inline-flex;
-  align-items: center;
-  padding-block: 0.125rem;
-  border-radius: 9999px;
-  background-color: var(--surface-low);
-  white-space: nowrap;
-  transition: color var(--state-change), background-color var(--state-change);
-}
-
-.pill:hover {
-  color: var(--ink);
 }
 
 .visually-hidden {

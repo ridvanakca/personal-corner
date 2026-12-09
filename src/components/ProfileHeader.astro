@@ -1,0 +1,139 @@
+---
+import Icon from "./Icon.astro";
+---
+
+<header class="profile">
+  <div class="identity">
+    <h1>Rıdvan Akca</h1>
+    <p>Software engineer · Berlin</p>
+  </div>
+  <button id="theme-toggle" class="theme-button" type="button" aria-label="Dark mode" aria-pressed="false" hidden>
+    <span class="moon"><Icon name="dark_mode" size={20} /></span>
+    <span class="sun"><Icon name="light_mode" size={20} /></span>
+  </button>
+</header>
+
+<script>
+  const scheme = document.querySelector<HTMLMetaElement>('meta[name="color-scheme"]');
+  const themeButton = document.querySelector<HTMLButtonElement>("#theme-toggle");
+  const systemScheme = matchMedia("(prefers-color-scheme: dark)");
+
+  if (scheme && themeButton) {
+    const syncToggle = () => {
+      const isDark = scheme.content === "dark" ||
+        (scheme.content === "light dark" && systemScheme.matches);
+      themeButton.ariaPressed = String(isDark);
+    };
+
+    themeButton.addEventListener("click", () => {
+      const next = themeButton.ariaPressed === "true" ? "light" : "dark";
+      const system = systemScheme.matches ? "dark" : "light";
+      scheme.content = next === system ? "light dark" : next;
+      syncToggle();
+
+      try {
+        if (next === system) localStorage.removeItem("color-scheme");
+        else localStorage.setItem("color-scheme", next);
+      } catch {
+        // The override still applies for this visit.
+      }
+    });
+
+    systemScheme.addEventListener("change", syncToggle);
+    window.addEventListener("storage", (event) => {
+      if (event.key !== "color-scheme" && event.key !== null) return;
+
+      const value = event.newValue;
+      scheme.content = value === "light" || value === "dark" ? value : "light dark";
+      syncToggle();
+    });
+
+    syncToggle();
+    themeButton.hidden = false;
+  }
+</script>
+
+<style>
+  .profile {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: var(--gutter-md);
+    padding-block-start: var(--gutter-xs);
+  }
+
+  .identity {
+    display: grid;
+    gap: var(--gutter-xs);
+  }
+
+  h1 {
+    font: 600 2rem / 1.1875 var(--font-heading);
+    letter-spacing: -0.03125rem;
+    text-wrap: balance;
+  }
+
+  p {
+    color: var(--muted);
+  }
+
+  .theme-button:not([hidden]) {
+    display: grid;
+    place-items: center;
+  }
+
+  .theme-button {
+    flex: none;
+    inline-size: 2.5rem;
+    block-size: 2.5rem;
+    border-radius: 50%;
+    background: var(--theme-button);
+    transition: background-color var(--state-change);
+  }
+
+  .theme-button:hover {
+    background: var(--surface-high);
+  }
+
+  .theme-button > span {
+    display: flex;
+  }
+
+  .theme-button[aria-pressed="true"] .moon,
+  .theme-button[aria-pressed="false"] .sun {
+    display: none;
+  }
+
+  @media (pointer: coarse) {
+    .theme-button {
+      position: relative;
+    }
+
+    .theme-button::after {
+      position: absolute;
+      inset: -2px;
+      border-radius: inherit;
+      content: "";
+    }
+  }
+
+  @media (min-width: 48rem) {
+    .profile {
+      align-items: center;
+      gap: var(--gutter-lg);
+      padding-block-start: var(--gutter-md);
+    }
+
+    h1 {
+      font-size: 3rem;
+      line-height: 1.125;
+      letter-spacing: -0.046875rem;
+    }
+
+    p {
+      font-size: 1.125rem;
+      font-weight: 600;
+      line-height: 1.625rem;
+    }
+  }
+</style>
