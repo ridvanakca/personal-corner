@@ -1,0 +1,194 @@
+---
+import Icon from "./Icon.astro";
+import ProfileHeader from "./ProfileHeader.astro";
+import ProfileLinks from "./ProfileLinks.astro";
+import "../styles/site.css";
+
+interface Props {
+  page: "home" | "now";
+}
+
+const { page } = Astro.props;
+const isHome = page === "home";
+const title = isHome ? "Rıdvan Akca — Software Engineer in Berlin" : "Now — Rıdvan Akca";
+const basePath = import.meta.env.BASE_URL.replace(/\/$/, "");
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <script is:inline>
+      try {
+        const scheme = localStorage.getItem("color-scheme");
+        if (scheme === "light" || scheme === "dark") {
+          document.querySelector('meta[name="color-scheme"]').content = scheme;
+        }
+      } catch {
+        // The system preference still applies when storage is unavailable.
+      }
+    </script>
+    <title>{title}</title>
+    <link rel="icon" type="image/svg+xml" href={`${basePath}/favicon.svg`} />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap"
+    />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined&icon_names=ac_unit,arrow_forward,arrow_outward,auto_awesome,bakery_dining,code,content_copy,dark_mode,directions_walk,grid_on,light_mode,mail,menu_book,ramen_dining,waving_hand,work_outline&display=block"
+    />
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <div class="site">
+      <ProfileHeader page={page} basePath={basePath} />
+
+      <main id="main" tabindex="-1">
+        <div class="content">
+          <slot />
+        </div>
+      </main>
+
+      <div class:list={["online", { "online-desktop": !isHome }]}>
+        <ProfileLinks copyEmail={isHome} />
+      </div>
+
+      <footer>
+        <span class="footer-name">Rıdvan Akca</span>
+        <svg class="pine" viewBox="0 0 36 14" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" aria-hidden="true">
+          <path d="M2 7h30M10 7l-3-3.5M10 7l-3 3.5M16 7l-3.5-4M16 7l-3.5 4M22 7l-3.5-4M22 7l-3.5 4M28 7l-3-3M28 7l-3 3" />
+        </svg>
+        <span class="location"><Icon name="ac_unit" size={14} /> Berlin</span>
+      </footer>
+    </div>
+  </body>
+</html>
+
+<style>
+  .site {
+    display: grid;
+    grid-template:
+      "profile" auto
+      "main" auto
+      "online" auto
+      "." 1fr
+      "footer" auto / minmax(0, 1fr);
+    min-block-size: 100vh;
+    min-block-size: 100svh;
+  }
+
+  .skip-link {
+    position: fixed;
+    z-index: 1;
+    inset-block-start: var(--gutter-sm);
+    inset-inline-start: var(--gutter-sm);
+    padding: var(--gutter-sm) var(--gutter-md);
+    border-radius: var(--control-radius);
+    background: var(--paper);
+    color: var(--ink);
+  }
+
+  .skip-link:not(:focus) {
+    clip-path: inset(50%);
+  }
+
+  main {
+    grid-area: main;
+    padding: var(--gutter-xl) var(--gutter-md) 0;
+  }
+
+  .content {
+    max-inline-size: 42rem;
+    margin-inline: auto;
+  }
+
+  .online {
+    grid-area: online;
+    inline-size: min(100% - 2 * var(--gutter-md), 42rem);
+    margin: var(--gutter-xl) auto 0;
+  }
+
+  .online-desktop {
+    display: none;
+  }
+
+  footer {
+    grid-area: footer;
+    display: flex;
+    align-items: center;
+    gap: var(--gutter-sm);
+    margin-block-start: var(--gutter-xl);
+    padding: var(--gutter-md);
+    border-block-start: 1px solid var(--rule);
+    color: var(--muted);
+    font: var(--label-small);
+  }
+
+  .location {
+    display: flex;
+    align-items: center;
+    gap: var(--gutter-xs);
+    margin-inline-start: auto;
+  }
+
+  .location > :global(.material-symbols-outlined) {
+    color: var(--secondary);
+  }
+
+  .pine {
+    flex: none;
+    inline-size: 1.75rem;
+    block-size: 0.875rem;
+    color: var(--primary);
+    opacity: 0.75;
+  }
+
+  @media (min-width: 48rem) {
+    .site {
+      grid-template:
+        "profile main" auto
+        "online main" auto
+        ". main" 1fr
+        "footer main" auto / 16rem minmax(0, 1fr);
+    }
+
+    main {
+      padding: calc(var(--section-gap) + var(--gutter-lg)) var(--section-gap);
+      border-inline-start: 1px solid var(--rule);
+    }
+
+    .online {
+      inline-size: auto;
+      margin: var(--gutter-xl) var(--gutter-lg) 0;
+    }
+
+    .online-desktop {
+      display: block;
+    }
+
+    footer {
+      justify-content: space-between;
+      margin-inline: var(--gutter-lg);
+      margin-block-end: var(--gutter-xl);
+      padding: var(--gutter-md) var(--gutter-sm) 0;
+    }
+
+    .footer-name {
+      display: none;
+    }
+
+    .location {
+      order: -1;
+      margin-inline-start: 0;
+    }
+
+    .pine {
+      inline-size: 2rem;
+    }
+  }
+</style>

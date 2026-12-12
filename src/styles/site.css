@@ -1,27 +1,26 @@
 :root {
   color-scheme: light dark;
-  --paper: light-dark(#f8faf9, #111414);
-  --ink: light-dark(#191c1c, #e1e3e2);
-  --muted: light-dark(#404941, #c0c9be);
-  --primary: light-dark(#004220, #92d6a3);
-  --secondary: light-dark(#b02a3e, #ffb3b5);
-  --surface-low: light-dark(#f2f4f3, #191c1c);
-  --surface-raised: light-dark(#eceeed, #1d2020);
-  --surface-high: light-dark(#e6e9e8, #272b2a);
-  --feature-surface: light-dark(#fff, #1d2020);
-  --icon-surface: light-dark(#fff, #272b2a);
-  --theme-button: light-dark(#f2f4f3, #1d2020);
-  --snow-color: light-dark(rgb(0 66 32 / 20%), rgb(146 214 163 / 25%));
-  --font-heading: Fraunces, Georgia, serif;
-  --font-body: Geologica, system-ui, sans-serif;
+  --paper: light-dark(#f9faf6, #141a16);
+  --ink: light-dark(#1a1c1a, #edf0ea);
+  --muted: light-dark(#414844, #c0c9c1);
+  --primary: light-dark(#012d1d, #a5d0b9);
+  --secondary: light-dark(#b6191a, #ffaeaa);
+  --surface-hover: light-dark(#eeeeeb, #222b25);
+  --rule: light-dark(#e0e5df, #354139);
+  --outline: light-dark(#d2d9d2, #526259);
+  --font-body: "DM Sans", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+  --body-large: 400 1.0625rem / 1.75rem var(--font-body);
+  --label: 500 0.875rem / 1.25rem var(--font-body);
+  --label-small: 500 0.75rem / 1rem var(--font-mono);
   --gutter-xs: 0.25rem;
   --gutter-sm: 0.5rem;
   --gutter-md: 1rem;
   --gutter-lg: 1.5rem;
   --gutter-xl: 2rem;
   --section-gap: 3rem;
-  --card-radius: 1rem;
-  --state-change: 120ms ease-out;
+  --control-radius: 0.75rem;
+  --state-change: 150ms ease-out;
 }
 
 :root:has(> head > meta[name="color-scheme"][content="light"]) {
@@ -38,35 +37,30 @@
     --ink: CanvasText;
     --muted: CanvasText;
     --primary: LinkText;
-    --secondary: CanvasText;
-    --surface-low: ButtonFace;
-    --surface-raised: ButtonFace;
-    --surface-high: ButtonFace;
-    --feature-surface: Canvas;
-    --icon-surface: Canvas;
-    --theme-button: ButtonFace;
-    --snow-color: transparent;
+    --secondary: LinkText;
+    --surface-hover: ButtonFace;
+    --rule: GrayText;
+    --outline: GrayText;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --state-change: 0s;
   }
 }
 
 body {
   margin: 0;
-  background-color: var(--paper);
+  background: var(--paper);
   color: var(--ink);
   font: 400 0.9375rem / 1.5rem var(--font-body);
-  transition: background-color 220ms cubic-bezier(0.2, 0, 0, 1), color 220ms cubic-bezier(0.2, 0, 0, 1);
 }
 
 h1,
 h2,
 p {
   margin: 0;
-}
-
-h2 {
-  font: 500 1.5rem / 1.25 var(--font-heading);
-  letter-spacing: -0.015625rem;
-  text-wrap: balance;
 }
 
 button {

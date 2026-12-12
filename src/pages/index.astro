@@ -1,264 +1,80 @@
 ---
 import Icon from "../components/Icon.astro";
-import ProfileHeader from "../components/ProfileHeader.astro";
-import ProfileLinks from "../components/ProfileLinks.astro";
-import Snowfall from "../components/Snowfall.astro";
-import "../styles/site.css";
-
-export const prerender = true;
+import SiteLayout from "../components/SiteLayout.astro";
 
 const basePath = import.meta.env.BASE_URL.replace(/\/$/, "");
 ---
 
-<!doctype html>
-<html lang="en">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="color-scheme" content="light dark" />
-    <script is:inline>
-      try {
-        const scheme = localStorage.getItem("color-scheme");
-        if (scheme === "light" || scheme === "dark") {
-          document.querySelector('meta[name="color-scheme"]').content = scheme;
-        }
-      } catch {
-        // The system preference still applies when storage is unavailable.
-      }
-    </script>
-    <title>Rıdvan Akca — Software Engineer in Berlin</title>
-    <link rel="icon" type="image/svg+xml" href={`${basePath}/favicon.svg`} />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      rel="stylesheet"
-      href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Geologica:wght@400;500;600&display=swap"
-    />
-    <link
-      rel="stylesheet"
-      href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined&icon_names=ac_unit,arrow_outward,check,code,content_copy,dark_mode,directions_walk,grid_on,light_mode,mail,menu_book,park,ramen_dining,waving_hand,work_outline&display=block"
-    />
-  </head>
-  <body>
-    <Snowfall />
-    <div class="homepage">
-      <ProfileHeader />
-
-      <main>
-        <section id="about" class="card about">
-          <div class="card-heading">
-            <div class="greeting">
-              <h2>Hey there.</h2>
-              <span class="wave"><Icon name="waving_hand" size={22} /></span>
-            </div>
-            <div class="seasonal-icons" aria-hidden="true">
-              <span class="pine"><Icon name="park" size={20} /></span>
-              <span><Icon name="ac_unit" size={18} /></span>
-            </div>
-          </div>
-
-          <div class="intro">
-            <p>
-              I'm a software engineer in Berlin who enjoys building things, exploring AI, and following my curiosity wherever it leads.
-            </p>
-            <p>
-              This is my little corner of the internet to think, create, and tinker — a quiet space to share small experiments, half-formed ideas, and the projects that keep me learning along the way.
-            </p>
-          </div>
-        </section>
-
-        <section id="now" class="card lately">
-          <div class="card-heading">
-            <h2>Lately</h2>
-            <time class="updated" datetime="2026-12">
-              <Icon name="park" size={16} />
-              Dec 2026
-            </time>
-          </div>
-          <ul class="activities" role="list">
-            <li>
-              <Icon name="menu_book" size={20} />
-              <span>Currently reading <cite>Never Let Me Go</cite> by Kazuo Ishiguro</span>
-            </li>
-            <li>
-              <Icon name="directions_walk" size={20} />
-              <span>Enjoying daily walks around Berlin</span>
-            </li>
-            <li>
-              <Icon name="ramen_dining" size={20} />
-              <span>Exploring Asian cuisine</span>
-            </li>
-            <li>
-              <Icon name="grid_on" size={20} />
-              <span>A little obsessed with solving Sudoku</span>
-            </li>
-          </ul>
-        </section>
-
-        <ProfileLinks />
-      </main>
-
-      <footer>© {new Date().getFullYear()} Rıdvan Akca</footer>
+<SiteLayout page="home">
+  <h1 class="visually-hidden">Rıdvan Akca</h1>
+  <section id="about" aria-label="About">
+    <p>
+      Hey there <span class="wave"><Icon name="waving_hand" size={18} /></span>{" "}
+      I'm Rıdvan, a software engineer in Berlin who enjoys building things, exploring AI, and following my curiosity wherever it leads.
+    </p>
+    <p>
+      This is my little corner of the internet to think, create, and tinker — a quiet space to share small experiments, half-formed ideas, and the projects that keep me learning along the way.
+    </p>
+    <div id="now" class="now-link">
+      <a href={`${basePath}/now/`}>
+        See what I'm up to now <Icon name="arrow_forward" size={16} />
+      </a>
     </div>
-  </body>
-</html>
+  </section>
+</SiteLayout>
 
 <style>
-  .homepage {
-    position: relative;
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    gap: var(--gutter-xl);
-    box-sizing: border-box;
-    max-inline-size: 28rem;
-    min-block-size: 100vh;
-    min-block-size: 100svh;
-    margin-inline: auto;
-    padding: var(--gutter-xl) var(--gutter-lg);
-  }
-
-  main,
-  .card,
-  .intro,
-  .activities {
+  section {
     display: grid;
     gap: var(--gutter-md);
   }
 
-  main {
-    grid-template-columns: minmax(0, 1fr);
+  p {
+    max-inline-size: 65ch;
+    font: var(--body-large);
+    text-wrap: pretty;
   }
 
-  .card {
-    align-content: start;
-    min-inline-size: 0;
-    padding: var(--gutter-lg);
-    border-radius: var(--card-radius);
-  }
-
-  .about {
-    background: var(--surface-low);
-  }
-
-  .lately {
-    background: var(--feature-surface);
-  }
-
-  .card-heading,
-  .greeting,
-  .seasonal-icons,
-  .updated {
-    display: flex;
-    align-items: center;
-  }
-
-  .card-heading {
-    justify-content: space-between;
-    gap: var(--gutter-sm);
-  }
-
-  .greeting {
-    gap: var(--gutter-sm);
-  }
-
-  .updated,
-  .seasonal-icons {
-    gap: var(--gutter-xs);
-    color: var(--secondary);
+  p + p {
+    color: var(--muted);
   }
 
   .wave {
     color: var(--secondary);
   }
 
-  .pine {
-    color: var(--primary);
+  .now-link {
+    padding-block-start: var(--gutter-xs);
   }
 
-  .updated {
-    flex: none;
-    font-size: 0.75rem;
-    font-weight: 500;
-    font-variant-numeric: tabular-nums;
-    line-height: 1.125rem;
-    letter-spacing: 0.0125rem;
-  }
-
-  .intro {
-    max-inline-size: 65ch;
-    text-wrap: pretty;
-  }
-
-  .intro p + p,
-  .activities,
-  footer {
-    color: var(--muted);
-  }
-
-  .activities {
-    margin: 0;
-    padding: 0;
-    list-style: none;
-  }
-
-  .activities li {
-    display: flex;
-    align-items: flex-start;
-    gap: var(--gutter-md);
-    text-wrap: pretty;
-  }
-
-  .activities li > :global(.material-symbols-outlined) {
-    margin-block-start: var(--gutter-xs);
-    color: var(--primary);
-  }
-
-  cite {
+  .now-link a {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--gutter-xs);
+    padding-block: var(--gutter-sm);
+    border-block-end: 1px solid var(--outline);
     color: var(--ink);
+    font: var(--label);
+    text-decoration: none;
+    transition: color var(--state-change), border-color var(--state-change);
   }
 
-  footer {
-    padding-block-start: var(--gutter-sm);
-    font-size: 0.75rem;
-    font-weight: 500;
-    line-height: 1rem;
-    letter-spacing: 0.015625rem;
-    text-align: end;
+  .now-link a:hover {
+    border-color: var(--secondary);
+    color: var(--secondary);
   }
 
   @media (min-width: 48rem) {
-    .homepage {
-      max-inline-size: 64rem;
-      gap: var(--section-gap);
-      padding: var(--section-gap) var(--gutter-xl);
-    }
-
-    main {
-      grid-template-columns: repeat(12, minmax(0, 1fr));
+    section {
       gap: var(--gutter-lg);
     }
 
-    .card {
-      padding: var(--gutter-xl);
-    }
-
-    .about {
-      grid-column: span 7;
-    }
-
-    .intro {
-      font-size: 1.0625rem;
-      line-height: 1.75rem;
-    }
-
-    .lately {
-      grid-column: span 5;
-      gap: var(--gutter-lg);
-    }
-
-    footer {
+    .now-link {
       padding-block-start: var(--gutter-md);
+    }
+
+    .now-link a {
+      padding-block: 0 var(--gutter-xs);
     }
   }
 </style>

@@ -1,15 +1,37 @@
 ---
 import Icon from "./Icon.astro";
+
+interface Props {
+  page: "home" | "now";
+  basePath: string;
+}
+
+const { page, basePath } = Astro.props;
 ---
 
 <header class="profile">
-  <div class="identity">
-    <h1>Rıdvan Akca</h1>
-    <p>Software engineer · Berlin</p>
-  </div>
+  <a class="identity" href={`${basePath}/`}>
+    <img src={`${basePath}/profile-avatar.webp`} alt="" width="40" height="40" />
+    <span>
+      <span class="name">Rıdvan Akca</span>
+      <span class="role">Software Engineer</span>
+    </span>
+  </a>
+
+  <nav aria-label="Primary">
+    <a href={`${basePath}/`} aria-current={page === "home" ? "page" : undefined}>
+      <span class="nav-icon"><Icon name="auto_awesome" size={16} /></span>
+      Home
+    </a>
+    <a href={`${basePath}/now/`} aria-current={page === "now" ? "page" : undefined}>
+      <span class="nav-icon"><Icon name="ac_unit" size={16} /></span>
+      Now
+    </a>
+  </nav>
+
   <button id="theme-toggle" class="theme-button" type="button" aria-label="Dark mode" aria-pressed="false" hidden>
-    <span class="moon"><Icon name="dark_mode" size={20} /></span>
-    <span class="sun"><Icon name="light_mode" size={20} /></span>
+    <span class="moon"><Icon name="dark_mode" size={18} /></span>
+    <span class="sun"><Icon name="light_mode" size={18} /></span>
   </button>
 </header>
 
@@ -55,26 +77,82 @@ import Icon from "./Icon.astro";
 
 <style>
   .profile {
+    grid-area: profile;
     display: flex;
-    align-items: flex-start;
-    justify-content: space-between;
-    gap: var(--gutter-md);
-    padding-block-start: var(--gutter-xs);
+    flex-wrap: wrap;
+    align-items: center;
+    column-gap: var(--gutter-sm);
+    padding: 0.75rem var(--gutter-md);
+    border-block-end: 1px solid var(--rule);
   }
 
   .identity {
-    display: grid;
-    gap: var(--gutter-xs);
+    display: flex;
+    flex: 1;
+    align-items: center;
+    gap: var(--gutter-sm);
+    border-radius: var(--control-radius);
+    color: var(--ink);
+    text-decoration: none;
   }
 
-  h1 {
-    font: 600 2rem / 1.1875 var(--font-heading);
-    letter-spacing: -0.03125rem;
-    text-wrap: balance;
+  img {
+    flex: none;
+    inline-size: 2.25rem;
+    block-size: auto;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: var(--surface-hover);
+    object-fit: cover;
   }
 
-  p {
+  .name,
+  .role {
+    display: block;
+  }
+
+  .name {
+    font-weight: 500;
+  }
+
+  .role {
     color: var(--muted);
+    font-size: 0.75rem;
+    line-height: 1rem;
+    letter-spacing: 0.025em;
+  }
+
+  nav {
+    display: flex;
+    align-items: center;
+    gap: var(--gutter-md);
+  }
+
+  nav a {
+    display: flex;
+    align-items: center;
+    gap: var(--gutter-sm);
+    min-block-size: 2.75rem;
+    box-sizing: border-box;
+    padding-block: var(--gutter-xs);
+    border-block: 2px solid transparent;
+    color: var(--muted);
+    font: var(--label);
+    text-decoration: none;
+    transition: color var(--state-change), border-color var(--state-change);
+  }
+
+  nav a[aria-current="page"] {
+    border-block-end-color: var(--secondary);
+    color: var(--ink);
+  }
+
+  nav a:hover {
+    color: var(--ink);
+  }
+
+  .nav-icon {
+    display: none;
   }
 
   .theme-button:not([hidden]) {
@@ -84,19 +162,16 @@ import Icon from "./Icon.astro";
 
   .theme-button {
     flex: none;
-    inline-size: 2.5rem;
-    block-size: 2.5rem;
+    inline-size: 2.75rem;
+    block-size: 2.75rem;
     border-radius: 50%;
-    background: var(--theme-button);
-    transition: background-color var(--state-change);
+    color: var(--muted);
+    transition: background-color var(--state-change), color var(--state-change);
   }
 
   .theme-button:hover {
-    background: var(--surface-high);
-  }
-
-  .theme-button > span {
-    display: flex;
+    background: var(--surface-hover);
+    color: var(--ink);
   }
 
   .theme-button[aria-pressed="true"] .moon,
@@ -104,36 +179,63 @@ import Icon from "./Icon.astro";
     display: none;
   }
 
-  @media (pointer: coarse) {
-    .theme-button {
-      position: relative;
-    }
-
-    .theme-button::after {
-      position: absolute;
-      inset: -2px;
-      border-radius: inherit;
-      content: "";
-    }
-  }
-
   @media (min-width: 48rem) {
     .profile {
-      align-items: center;
-      gap: var(--gutter-lg);
-      padding-block-start: var(--gutter-md);
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: var(--gutter-xl) var(--gutter-xs);
+      padding: var(--gutter-xl) var(--gutter-lg) 0;
+      border: 0;
     }
 
-    h1 {
-      font-size: 3rem;
-      line-height: 1.125;
-      letter-spacing: -0.046875rem;
+    .identity {
+      gap: var(--gutter-sm);
     }
 
-    p {
-      font-size: 1.125rem;
-      font-weight: 600;
-      line-height: 1.625rem;
+    img {
+      inline-size: 2.5rem;
+    }
+
+    .role {
+      font-size: 0.875rem;
+      line-height: 1.25rem;
+      letter-spacing: normal;
+    }
+
+    nav {
+      grid-column: 1 / -1;
+      display: grid;
+      gap: var(--gutter-xs);
+    }
+
+    nav a {
+      min-block-size: 2.375rem;
+      padding: var(--gutter-sm);
+      border: 1px solid transparent;
+      border-radius: var(--control-radius);
+    }
+
+    nav a[aria-current="page"] {
+      border-color: var(--outline);
+    }
+
+    nav a:hover:not([aria-current="page"]) {
+      border-color: var(--rule);
+    }
+
+    .nav-icon {
+      display: grid;
+      color: var(--primary);
+    }
+
+    nav a[aria-current="page"] .nav-icon {
+      color: var(--secondary);
+    }
+
+    .theme-button {
+      grid-area: 1 / 2;
+      inline-size: 2rem;
+      block-size: 2rem;
     }
   }
 </style>

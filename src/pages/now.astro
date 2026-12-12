@@ -1,0 +1,129 @@
+---
+import Icon from "../components/Icon.astro";
+import SiteLayout from "../components/SiteLayout.astro";
+
+const activities = [
+  { label: "Markets", icon: "bakery_dining", note: "Looking for Flammlachs, Lángos, and Handbrot at Christmas markets." },
+  { label: "Reading", icon: "menu_book", note: "Reading", book: "Never Let Me Go" },
+  { label: "Walking", icon: "directions_walk", note: "Taking daily walks around Berlin." },
+  { label: "Food", icon: "ramen_dining", note: "Exploring Asian food spots around the city." },
+  { label: "Puzzle", icon: "grid_on", note: "Solving way too many Sudoku puzzles." },
+];
+---
+
+<SiteLayout page="now">
+  <header>
+    <h1>Now</h1>
+    <p>What is keeping me busy, fed, and slightly distracted around Berlin.</p>
+  </header>
+
+  <section aria-labelledby="lately">
+    <div class="list-heading">
+      <h2 id="lately">Lately</h2>
+      <span aria-hidden="true">Note</span>
+    </div>
+    <dl>
+      {activities.map(({ label, icon, note, book }) => (
+        <div class="activity">
+          <dt><Icon name={icon} size={16} /> {label}</dt>
+          <dd>{note}{book && <> <cite>{book}</cite> by Kazuo Ishiguro.</>}</dd>
+        </div>
+      ))}
+    </dl>
+  </section>
+</SiteLayout>
+
+<style>
+  header {
+    display: grid;
+    gap: var(--gutter-xs);
+  }
+
+  h1 {
+    font-size: 1.125rem;
+    font-weight: 600;
+    line-height: 1.625rem;
+  }
+
+  header p {
+    font: var(--body-large);
+    text-wrap: pretty;
+  }
+
+  section {
+    margin-block-start: var(--gutter-xl);
+  }
+
+  .list-heading {
+    padding-block-end: var(--gutter-xs);
+    border-block-end: 1px solid var(--rule);
+    color: var(--muted);
+    font: var(--label-small);
+  }
+
+  .list-heading h2 {
+    font: inherit;
+  }
+
+  .list-heading span {
+    display: none;
+  }
+
+  dl {
+    margin: var(--gutter-sm) 0 0;
+  }
+
+  .activity {
+    display: grid;
+    gap: var(--gutter-xs);
+    align-items: center;
+    padding-block: var(--gutter-md);
+  }
+
+  .activity + .activity {
+    border-block-start: 1px solid var(--rule);
+  }
+
+  dt {
+    display: flex;
+    align-items: center;
+    gap: var(--gutter-xs);
+    color: var(--muted);
+    font: var(--label-small);
+  }
+
+  dt > :global(.material-symbols-outlined) {
+    color: var(--primary);
+  }
+
+  .activity:first-child dt,
+  .activity:first-child dt > :global(.material-symbols-outlined) {
+    color: var(--secondary);
+  }
+
+  dd {
+    margin: 0;
+    text-wrap: pretty;
+  }
+
+  @media (min-width: 48rem) {
+    header {
+      gap: var(--gutter-sm);
+    }
+
+    .list-heading,
+    .activity {
+      display: grid;
+      grid-template-columns: minmax(7rem, 1fr) minmax(0, 3fr);
+      column-gap: var(--gutter-md);
+    }
+
+    .list-heading {
+      padding-block-end: var(--gutter-sm);
+    }
+
+    .list-heading span {
+      display: block;
+    }
+  }
+</style>

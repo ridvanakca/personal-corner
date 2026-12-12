@@ -1,211 +1,199 @@
 ---
 import Icon from "./Icon.astro";
 
+interface Props {
+  copyEmail: boolean;
+}
+
+const { copyEmail } = Astro.props;
 const email = "akca.ridvann@gmail.com";
-const [emailName, emailHost] = email.split("@");
 const socialProfiles = [
-  { label: "GitHub", handle: "@ridvanakca", icon: "code", href: "https://github.com/ridvanakca" },
-  { label: "LinkedIn", handle: "in/ridvanakca", icon: "work_outline", href: "https://www.linkedin.com/in/ridvanakca/" },
+  { label: "GitHub", icon: "code", href: "https://github.com/ridvanakca" },
+  { label: "LinkedIn", icon: "work_outline", href: "https://www.linkedin.com/in/ridvanakca/" },
 ];
 ---
 
-<section class="elsewhere" aria-labelledby="elsewhere-heading">
-  <h2 id="elsewhere-heading">Elsewhere</h2>
-  <ul class="contacts" role="list">
-    <li class="contact-card email-card">
-      <a class="contact-link" href={`mailto:${email}`} aria-label={`Email ${email}`}>
-        <span class="contact-icon"><Icon name="mail" size={20} /></span>
-        <span class="contact-text">
-          <span class="contact-title">Email</span>
-          <span class="contact-detail">
-            <span id="email-address">{emailName}@<wbr />{emailHost}</span>
-            <span id="copy-message" aria-hidden="true" hidden></span>
-          </span>
-        </span>
+<section aria-labelledby="online-heading">
+  <h2 id="online-heading">Online</h2>
+  <ul role="list">
+    <li class="email">
+      <a href={`mailto:${email}`}>
+        <span class="link-icon"><Icon name="mail" size={16} /></span>
+        Email
+        {!copyEmail && <span class="outward"><Icon name="arrow_outward" size={14} /></span>}
       </a>
-      <button id="copy-email" class="copy-button" type="button" aria-label="Copy email address" hidden>
-        <span id="copy-icon"><Icon name="content_copy" size={20} /></span>
-        <span id="copied-icon" hidden><Icon name="check" size={20} /></span>
-      </button>
+      {copyEmail && (
+        <button id="copy-email" data-email={email} type="button" aria-label="Copy email address" hidden>
+          <span id="copy-icon"><Icon name="content_copy" size={14} /></span>
+          <span id="copy-message" aria-hidden="true" hidden></span>
+        </button>
+      )}
     </li>
-    {socialProfiles.map(({ label, handle, icon, href }) => (
-      <li class="contact-card">
-        <a class="contact-link" href={href}>
-          <span class="contact-icon"><Icon name={icon} size={20} /></span>
-          <span class="contact-text">
-            <span class="contact-title">{label}</span>
-            <span class="contact-detail">{handle}</span>
-          </span>
-          <span class="outward"><Icon name="arrow_outward" size={20} /></span>
+    {socialProfiles.map(({ label, icon, href }) => (
+      <li>
+        <a href={href}>
+          <span class="link-icon"><Icon name={icon} size={16} /></span>
+          {label}
+          <span class="outward"><Icon name="arrow_outward" size={14} /></span>
         </a>
       </li>
     ))}
   </ul>
-  <span id="copy-feedback" class="visually-hidden" role="status"></span>
+  {copyEmail && <span id="copy-feedback" class="visually-hidden" role="status"></span>}
 </section>
 
 <script>
   const copyButton = document.querySelector<HTMLButtonElement>("#copy-email");
-  const address = document.querySelector<HTMLElement>("#email-address");
-  const message = document.querySelector<HTMLElement>("#copy-message");
   const copyIcon = document.querySelector<HTMLElement>("#copy-icon");
-  const copiedIcon = document.querySelector<HTMLElement>("#copied-icon");
+  const message = document.querySelector<HTMLElement>("#copy-message");
   const feedback = document.querySelector("#copy-feedback");
-  const email = address?.textContent?.trim();
+  const email = copyButton?.dataset.email;
   let resetTimer: number | undefined;
 
-  if (copyButton && address && message && copyIcon && copiedIcon && feedback && email && navigator.clipboard) {
+  if (copyButton && copyIcon && message && feedback && email && navigator.clipboard) {
     copyButton.hidden = false;
     copyButton.addEventListener("click", async () => {
       if (copyButton.getAttribute("aria-busy") === "true") return;
 
+      window.clearTimeout(resetTimer);
       copyButton.setAttribute("aria-busy", "true");
       try {
         await navigator.clipboard.writeText(email);
-        message.textContent = "Copied to clipboard";
+        message.textContent = "Copied";
         feedback.textContent = "Email address copied.";
-        copyIcon.hidden = true;
-        copiedIcon.hidden = false;
       } catch {
         message.textContent = "Could not copy";
         feedback.textContent = "Could not copy the email address.";
-        copyIcon.hidden = false;
-        copiedIcon.hidden = true;
       } finally {
         copyButton.removeAttribute("aria-busy");
       }
 
-      address.hidden = true;
+      copyIcon.hidden = true;
       message.hidden = false;
-      window.clearTimeout(resetTimer);
       resetTimer = window.setTimeout(() => {
-        address.hidden = false;
+        copyIcon.hidden = false;
         message.hidden = true;
         feedback.textContent = "";
-        copyIcon.hidden = false;
-        copiedIcon.hidden = true;
       }, 2000);
     });
   }
 </script>
 
 <style>
-  .elsewhere {
+  section {
     display: grid;
-    gap: var(--gutter-md);
-    padding-block-start: var(--gutter-sm);
+    gap: var(--gutter-sm);
+    padding-block-start: var(--gutter-lg);
+    border-block-start: 1px solid var(--rule);
   }
 
-  .contacts {
-    --contact-padding: var(--gutter-lg);
-    --contact-gap: var(--gutter-md);
+  h2 {
+    color: var(--muted);
+    font: var(--label-small);
+  }
+
+  ul {
     display: grid;
-    gap: var(--gutter-md);
     margin: 0;
     padding: 0;
     list-style: none;
   }
 
-  .contact-card {
+  li + li {
+    border-block-start: 1px solid var(--rule);
+  }
+
+  .email {
     display: flex;
-    min-inline-size: 0;
-    border-radius: var(--card-radius);
-    background: var(--surface-low);
-    transition: background-color var(--state-change);
+    align-items: center;
   }
 
-  .contact-card:is(:hover, :focus-within) {
-    background: var(--surface-raised);
-  }
-
-  .contact-link {
+  a {
     display: flex;
     flex: 1;
     align-items: center;
-    gap: var(--contact-gap);
-    min-inline-size: 0;
-    padding: var(--contact-padding);
-    border-radius: inherit;
-    color: inherit;
+    gap: var(--gutter-sm);
+    padding-block: var(--gutter-md);
+    border-radius: var(--control-radius);
+    color: var(--ink);
+    font: var(--label);
     text-decoration: none;
+    transition: color var(--state-change);
   }
 
-  .contact-icon {
-    display: grid;
-    flex: none;
-    place-items: center;
-    inline-size: 2.5rem;
-    block-size: 2.5rem;
-    border-radius: 50%;
-    background: var(--icon-surface);
+  a:hover {
     color: var(--primary);
   }
 
-  .contact-text {
+  .link-icon {
     display: grid;
-    gap: var(--gutter-xs);
-    min-inline-size: 0;
+    color: var(--primary);
   }
 
-  .contact-title {
-    font-size: 1.125rem;
-    font-weight: 600;
-    line-height: 1.625rem;
-  }
-
-  .contact-detail {
-    overflow-wrap: anywhere;
-    color: var(--muted);
+  .email .link-icon {
+    color: var(--secondary);
   }
 
   .outward {
-    flex: none;
+    display: grid;
     margin-inline-start: auto;
-    color: var(--primary);
+    color: var(--muted);
   }
 
-  .email-card:has(.copy-button:not([hidden])) .contact-link {
-    padding-inline-end: 0;
-  }
-
-  .copy-button:not([hidden]) {
+  button:not([hidden]) {
     display: grid;
     place-items: center;
   }
 
-  .copy-button {
+  button {
     flex: none;
-    align-self: center;
-    inline-size: 2.75rem;
-    block-size: 2.75rem;
-    margin-inline-end: calc(var(--contact-padding) - 0.75rem);
-    border-radius: 50%;
+    min-inline-size: 2.75rem;
+    min-block-size: 2.75rem;
+    padding-inline: var(--gutter-sm);
+    border-radius: var(--control-radius);
+    color: var(--muted);
+    font: var(--label-small);
+    transition: background-color var(--state-change), color var(--state-change);
+  }
+
+  button:hover {
+    background: var(--surface-hover);
+    color: var(--ink);
+  }
+
+  #copy-message {
     color: var(--primary);
   }
 
-  .copy-button:hover {
-    background: var(--icon-surface);
-  }
-
   @media (min-width: 48rem) {
-    .elsewhere {
-      grid-column: 1 / -1;
+    section {
+      padding-block-start: var(--gutter-md);
     }
 
-    .contacts {
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: var(--gutter-lg);
+    h2 {
+      padding-inline: var(--gutter-sm);
     }
 
-    .email-card .contact-detail {
-      font-size: 0.875rem;
+    ul {
+      gap: var(--gutter-xs);
     }
-  }
 
-  @media (48rem <= width < 60rem) {
-    .contacts {
-      --contact-padding: var(--gutter-md);
-      --contact-gap: var(--gutter-sm);
+    li + li {
+      border: 0;
+    }
+
+    a {
+      padding: var(--gutter-xs) var(--gutter-sm);
+      color: var(--muted);
+    }
+
+    a:hover {
+      color: var(--ink);
+    }
+
+    button {
+      min-inline-size: 1.875rem;
+      min-block-size: 1.75rem;
     }
   }
 </style>
